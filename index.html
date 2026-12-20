@@ -88,6 +88,11 @@ section{padding:38px 0 8px}
 .sec-head h2{font-size:clamp(24px,4vw,32px);margin:0;font-weight:900}
 .sec-head p{margin:0;color:var(--muted);font-size:14px}
 
+.hot-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:14px 0 6px}
+.hot-card{display:block;text-decoration:none;color:var(--ink);background:var(--dark);border:2px solid var(--lime);border-radius:var(--radius);padding:18px 14px;text-align:center}
+.hot-card b{display:block;font-size:24px;color:var(--darkink)}
+.hot-card span{font-size:13px;opacity:.8;color:var(--darkink)}
+.hot-card:hover{transform:translateY(-2px)}
 /* offer cards */
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
 @media(max-width:960px){.grid{grid-template-columns:repeat(2,1fr)}}
@@ -203,13 +208,13 @@ footer b{color:var(--ink)}
 
 <div class="strip"><div class="wrap">
 <b>my.wola.cc</b>
-<span>AI 官方优惠导航 · 教程 · 避坑</span>
+<span>Muse · Claude · ChatGPT · Gemini 官方入口导航</span>
 <span>价格核对：2026-12-20，以各官网当日显示为准</span>
 </div></div>
 
 <header class="hero"><div class="wrap hero-grid">
 <div>
-<h1>AI 优惠，只认<span class="hl">官方那一份</span>。</h1>
+<h1>Muse、Claude、ChatGPT、Gemini，<span class="hl">只认官方入口</span>。</h1>
 <p class="lede">学生免费、免费版、年付折扣、首年优惠——这里只把<b>官方公开的优惠</b>整理成一张导航，附资格条件和自动续费提醒，点过去自己在官网领。<b>不卖账号、不代认证、不收密码。</b></p>
 <div class="hero-cta">
 <a class="btn" href="#offers">看优惠清单 ↓</a>
@@ -238,7 +243,7 @@ footer b{color:var(--ink)}
 </div></header>
 
 <div class="filterbar"><div class="wrap">
-<label class="search"><input id="q" type="search" placeholder="搜工具：Gemini / Kimi / 学生 / 免费…" aria-label="搜索优惠"></label>
+<label class="search"><input id="q" type="search" placeholder="搜工具：Muse / Claude / ChatGPT / Gemini…" aria-label="搜索优惠"></label>
 <div class="chips" role="group" aria-label="按类型筛选">
 <button class="chip" data-filter="all" aria-pressed="true">全部</button>
 <button class="chip" data-filter="student" aria-pressed="false">学生免费</button>
@@ -251,9 +256,30 @@ footer b{color:var(--ink)}
 
 <main class="wrap">
 
+<section id="hot" aria-label="热门AI官方入口">
+<div class="sec-head"><h2>🔥 热门 AI，先点这四个</h2><p>大家都在找的，官方入口直达，不卖号、不代充。</p></div>
+<div class="hot-grid">
+<a class="hot-card" href="https://muse.ai/join" target="_blank" rel="noopener"><b>Muse</b><span>Meta 个人 AI 助手 · 官方入口 ↗</span></a>
+<a class="hot-card" href="https://claude.com/pricing" target="_blank" rel="noopener"><b>Claude</b><span>Anthropic · 免费版 / Pro 年付 ↗</span></a>
+<a class="hot-card" href="https://chatgpt.com/pricing/" target="_blank" rel="noopener"><b>ChatGPT</b><span>OpenAI · Free / Go / Plus ↗</span></a>
+<a class="hot-card" href="https://one.google.com/intl/en_us/about/google-ai-plans/#compare-plans" target="_blank" rel="noopener"><b>Gemini</b><span>Google AI · 学生免费 1 年 ↗</span></a>
+</div></section>
+
 <section id="offers">
 <div class="sec-head"><h2>官方优惠清单</h2><p>每条都标了资格、续费坑和官方入口。领之前先看黄色/红色提醒。</p></div>
 <div class="grid" id="grid">
+
+<article class="card" data-tags="free" data-search="muse meta ai助手 邀请 免费">
+<div class="card-top"><div class="avatar" style="background:#7c3aed">Mu</div>
+<div><div class="name">Muse · Meta 个人 AI 助手</div><div class="vendor">Meta · Muse</div></div></div>
+<div class="tags"><span class="tag hot">热门</span><span class="tag free">官方入口</span></div>
+<p class="desc">能查、能算、能记、能熬夜干活的个人 AI 助手。认准官方域名 muse.ai，在官网自己注册开通。</p>
+<ul><li>只从官网入口进入，第三方“代开 / 低价号”不要碰</li><li>账号、密码、验证码只填在官网页面</li></ul>
+<div class="spacer"></div>
+<div class="card-foot"><span class="checked">官网核对 2026-12-20</span>
+<a class="btn small" href="https://muse.ai/join" target="_blank" rel="noopener">去 Muse 官网 ↗</a></div>
+</article>
+
 
 <article class="card" data-tags="student free" data-search="gemini google ai pro plus 学生 免费一年 sheerid">
 <div class="card-top"><div class="avatar" style="background:#1a73e8">G</div>

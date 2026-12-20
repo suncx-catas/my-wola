@@ -1,0 +1,577 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>My Wola AI优惠导航</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=IBM+Plex+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+--bg:#f4f6f3; --surface:#ffffff; --surface2:#eef2ec; --ink:#14201a; --muted:#5b6b62;
+--line:#d8e0d8; --green:#0c6b3f; --green2:#0a4d2e; --lime:#c8f169; --amber:#f5b921;
+--red:#c0392b; --redbg:#fdf0ee; --blue:#1d4ed8; --dark:#0e1f16; --darkink:#eaf5ec;
+--shadow:0 10px 30px rgba(14,31,22,.08); --radius:18px;
+}
+@media (prefers-color-scheme:dark){
+:root{--bg:#0c1410;--surface:#14201a;--surface2:#1a2a21;--ink:#eaf5ec;--muted:#a7bcb0;
+--line:#2a3d31;--green:#4ade80;--green2:#86efac;--lime:#c8f169;--red:#f87171;--redbg:#2b1714;
+--blue:#93c5fd;--dark:#08110c;--shadow:0 10px 30px rgba(0,0,0,.35)}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);
+font-family:"Noto Sans SC",system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+line-height:1.65;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+a{color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 18px}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+
+/* top strip */
+.strip{background:var(--dark);color:var(--darkink);font-size:13px}
+.strip>.wrap{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;padding-top:9px;padding-bottom:9px}
+.strip b{color:var(--lime);font-family:"IBM Plex Mono",monospace;letter-spacing:.02em}
+.strip span{opacity:.85}
+
+/* hero */
+.hero{padding:44px 0 30px}
+.hero-grid{display:grid;grid-template-columns:1.35fr.85fr;gap:28px;align-items:start}
+@media(max-width:820px){.hero-grid{grid-template-columns:1fr}}
+h1{font-size:clamp(34px,6vw,58px);line-height:1.12;margin:0 0 14px;font-weight:900;letter-spacing:-.01em}
+h1.hl{background:linear-gradient(transparent 62%,var(--lime) 62%);padding:0 4px}
+@media (prefers-color-scheme:dark){h1.hl{color:#0e1f16}}
+.lede{font-size:17px;color:var(--muted);margin:0 0 22px;max-width:36em}
+.lede b{color:var(--ink)}
+.hero-cta{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 20px;border-radius:999px;
+font-weight:700;font-size:15px;text-decoration:none;border:2px solid var(--green);cursor:pointer;
+background:var(--green);color:#fff;transition:transform.15s,opacity.15s}
+@media (prefers-color-scheme:dark){.btn{color:#08110c}}
+.btn:hover{opacity:.88}
+.btn.ghost{background:transparent;color:var(--green)}
+.btn.small{min-height:40px;padding:7px 16px;font-size:14px}
+.hero-meta{margin-top:18px;font-size:13px;color:var(--muted)}
+.hero-meta>.mono{color:var(--green);font-weight:700}
+
+/* compliance card */
+.rule-card{background:var(--dark);color:var(--darkink);border-radius:var(--radius);padding:22px 22px 18px;box-shadow:var(--shadow)}
+.rule-card h2{margin:0 0 4px;font-size:18px}
+.rule-card p.sub{margin:0 0 16px;font-size:13px;opacity:.75}
+.rule-cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:340px){.rule-cols{grid-template-columns:1fr}}
+.rule-cols h3{margin:0 0 8px;font-size:13px;letter-spacing:.08em}
+.rule-cols>.no>h3{color:#fca5a5}.rule-cols>.yes>h3{color:var(--lime)}
+.rule-cols ul{list-style:none;margin:0;padding:0;font-size:14px}
+.rule-cols li{padding:5px 0 5px 22px;position:relative}
+.rule-cols>.no li::before{content:"✕";position:absolute;left:0;color:#f87171;font-weight:700}
+.rule-cols>.yes li::before{content:"✓";position:absolute;left:0;color:var(--lime);font-weight:700}
+.rule-foot{margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.15);font-size:13px;opacity:.85}
+
+/* filter bar */
+.filterbar{position:sticky;top:0;z-index:20;background:var(--bg);padding:14px 0 12px;border-bottom:1px solid var(--line)}
+.filterbar>.wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.search{flex:1 1 220px;display:flex;align-items:center;gap:8px;background:var(--surface);
+border:1.5px solid var(--line);border-radius:999px;padding:0 16px;min-height:44px}
+.search input{border:0;outline:0;background:transparent;color:var(--ink);font-size:15px;width:100%;min-height:40px;font-family:inherit}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:40px;padding:7px 16px;border-radius:999px;border:1.5px solid var(--line);
+background:var(--surface);color:var(--ink);font-size:14px;font-weight:500;cursor:pointer;font-family:inherit}
+.chip[aria-pressed="true"]{background:var(--dark);color:var(--lime);border-color:var(--dark)}
+@media (prefers-color-scheme:dark){.chip[aria-pressed="true"]{background:var(--lime);color:#0e1f16;border-color:var(--lime)}}
+
+/* sections */
+section{padding:38px 0 8px}
+.sec-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px;margin-bottom:18px}
+.sec-head h2{font-size:clamp(24px,4vw,32px);margin:0;font-weight:900}
+.sec-head p{margin:0;color:var(--muted);font-size:14px}
+
+/* offer cards */
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media(max-width:960px){.grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:620px){.grid{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1.5px solid var(--line);border-radius:var(--radius);
+padding:20px;display:flex;flex-direction:column;gap:10px;box-shadow:var(--shadow)}
+.card[hidden]{display:none}
+.card-top{display:flex;align-items:center;gap:12px}
+.avatar{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;flex:none;
+font-weight:900;font-size:19px;color:#fff}
+.card-top>div>.name{font-weight:900;font-size:17px;line-height:1.3}
+.card-top>div>.vendor{font-size:12.5px;color:var(--muted)}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--surface2);color:var(--green2)}
+.tag.hot{background:var(--amber);color:#3a2a00}
+.tag.free{background:var(--lime);color:#223a00}
+.price-row{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.price{font-family:"IBM Plex Mono",monospace;font-size:27px;font-weight:700;line-height:1.1}
+.price-sub{font-size:13px;color:var(--muted)}
+.card p.desc{margin:0;font-size:14.5px;color:var(--muted)}
+.card ul{margin:0;padding-left:18px;font-size:14px}
+.card ul li{margin:3px 0}
+.warn{background:var(--redbg);border-radius:12px;padding:10px 13px;font-size:13px;color:var(--red)}
+.card>.spacer{flex:1}
+.card-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.checked{font-size:12px;color:var(--muted)}
+.empty{display:none;text-align:center;padding:44px 16px;color:var(--muted);background:var(--surface);
+border:1.5px dashed var(--line);border-radius:var(--radius)}
+.empty.show{display:block}
+
+/* calculator */
+.calc{background:var(--dark);color:var(--darkink);border-radius:22px;padding:28px;margin-top:8px}
+.calc h2{margin:0 0 6px;font-size:clamp(22px,4vw,30px);font-weight:900}
+.calc p.sub{margin:0 0 22px;opacity:.78;font-size:14.5px;max-width:44em}
+.calc-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+@media(max-width:760px){.calc-grid{grid-template-columns:1fr}}
+.calc label{display:block;font-size:13px;font-weight:700;letter-spacing:.05em;margin:0 0 8px;color:var(--lime)}
+.calc select{width:100%;min-height:48px;border-radius:12px;border:1.5px solid rgba(255,255,255,.25);
+background:rgba(255,255,255,.07);color:var(--darkink);font-size:16px;padding:10px 14px;font-family:inherit}
+.calc select option{color:#14201a}
+.months{display:flex;gap:8px;flex-wrap:wrap}
+.months button{min-height:44px;min-width:56px;padding:8px 14px;border-radius:12px;cursor:pointer;
+border:1.5px solid rgba(255,255,255,.25);background:transparent;color:var(--darkink);
+font-size:15px;font-weight:700;font-family:inherit}
+.months button[aria-pressed="true"]{background:var(--lime);color:#0e1f16;border-color:var(--lime)}
+.calc-out{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:20px}
+.calc-out>.row{display:flex;justify-content:space-between;gap:14px;padding:7px 0;font-size:15px}
+.calc-out>.row>.v{font-family:"IBM Plex Mono",monospace;font-weight:700;white-space:nowrap}
+.calc-out>.save{border-top:1px dashed rgba(255,255,255,.3);margin-top:8px;padding-top:14px;font-size:16px}
+.calc-out>.save>.v{color:var(--lime);font-size:21px}
+.calc-note{font-size:12.5px;opacity:.65;margin:14px 0 0}
+
+/* steps / flags */
+.cols3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media(max-width:860px){.cols3{grid-template-columns:1fr}}
+.step{background:var(--surface);border:1.5px solid var(--line);border-radius:var(--radius);padding:20px}
+.step>.num{font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:13px;color:var(--green);
+border:1.5px solid var(--green);border-radius:999px;display:inline-block;padding:2px 12px;margin-bottom:12px}
+.step h3{margin:0 0 8px;font-size:17px}
+.step p,.step li{font-size:14.5px;color:var(--muted)}
+.step p{margin:0}.step ul{margin:0;padding-left:18px}
+.flags{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:760px){.flags{grid-template-columns:1fr}}
+.flag{border-radius:var(--radius);padding:22px;border:1.5px solid var(--line);background:var(--surface)}
+.flag.bad{border-color:var(--red)}
+.flag.good{border-color:var(--green)}
+.flag h3{margin:0 0 12px;font-size:18px}
+.flag.bad h3{color:var(--red)}.flag.good h3{color:var(--green)}
+.flag ul{list-style:none;margin:0;padding:0;font-size:14.5px}
+.flag li{padding:7px 0 7px 26px;position:relative;border-top:1px solid var(--line)}
+.flag li:first-child{border-top:0}
+.flag.bad li::before{content:"✕";color:var(--red);font-weight:900;position:absolute;left:0;font-size:13px}
+.flag.good li::before{content:"✓";position:absolute;left:2px;color:var(--green);font-weight:900}
+
+/* verdict + data */
+.verdict{background:var(--surface);border:1.5px solid var(--line);border-left:6px solid var(--amber);
+border-radius:var(--radius);padding:22px 24px}
+.verdict h3{margin:0 0 8px;font-size:19px}
+.verdict p{margin:0 0 10px;font-size:15px;color:var(--muted)}
+.verdict p:last-child{margin-bottom:0}
+.verdict b{color:var(--ink)}
+.data-grid{display:grid;grid-template-columns:1.15fr.85fr;gap:16px;align-items:start}
+@media(max-width:860px){.data-grid{grid-template-columns:1fr}}
+.checklist{list-style:none;margin:0;padding:0}
+.checklist li{display:flex;gap:12px;padding:13px 0;border-top:1px solid var(--line);font-size:15px}
+.checklist li:first-child{border-top:0;padding-top:2px}
+.checklist>li>.box{flex:none;width:24px;height:24px;border-radius:7px;border:2px solid var(--green);
+display:grid;place-items:center;font-size:14px;color:var(--green);font-weight:900;margin-top:2px}
+.checklist>li>.box.done{background:var(--green);color:#fff}
+@media (prefers-color-scheme:dark){.checklist>li>.box.done{color:#08110c}}
+.checklist small{display:block;color:var(--muted);font-size:13px}
+.copy-box{background:var(--dark);color:var(--darkink);border-radius:var(--radius);padding:22px}
+.copy-box h3{margin:0 0 8px;font-size:17px}
+.copy-box p{margin:0 0 16px;font-size:14px;opacity:.8}
+.copy-box>.btn{border-color:var(--lime);background:var(--lime);color:#0e1f16;width:100%;justify-content:center}
+.copy-status{font-size:13px;margin-top:10px;min-height:20px;color:var(--lime);text-align:center}
+
+/* faq */
+details{background:var(--surface);border:1.5px solid var(--line);border-radius:14px;margin-bottom:10px}
+summary{cursor:pointer;font-weight:700;font-size:16px;padding:16px 20px;min-height:44px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";float:right;font-family:"IBM Plex Mono",monospace;color:var(--green);font-size:20px;line-height:1}
+details[open] summary::after{content:"−"}
+details.a{padding:0 20px 18px;color:var(--muted);font-size:15px}
+details.a b{color:var(--ink)}
+
+footer{margin-top:52px;border-top:1px solid var(--line);padding:26px 0 40px;font-size:13px;color:var(--muted)}
+footer.wrap{display:grid;gap:8px}
+footer b{color:var(--ink)}
+</style>
+</head>
+<body>
+
+<div class="strip"><div class="wrap">
+<b>my.wola.cc</b>
+<span>AI 官方优惠导航 · 教程 · 避坑</span>
+<span>价格核对：2026-12-20，以各官网当日显示为准</span>
+</div></div>
+
+<header class="hero"><div class="wrap hero-grid">
+<div>
+<h1>AI 优惠，只认<span class="hl">官方那一份</span>。</h1>
+<p class="lede">学生免费、免费版、年付折扣、首年优惠——这里只把<b>官方公开的优惠</b>整理成一张导航，附资格条件和自动续费提醒，点过去自己在官网领。<b>不卖账号、不代认证、不收密码。</b></p>
+<div class="hero-cta">
+<a class="btn" href="#offers">看优惠清单 ↓</a>
+<a class="btn ghost" href="#verdict">那种“代充站”合规吗？</a>
+</div>
+<p class="hero-meta">当前收录 <span class="mono" id="offerCount">7</span> 条官方路线 · 覆盖学生 / 免费 / 年付 / 办公套装</p>
+</div>
+
+<aside class="rule-card" aria-label="本站合规规则">
+<h2>本站的规矩，先说清</h2>
+<p class="sub">合规不是免责声明，是业务本身不碰红线。</p>
+<div class="rule-cols">
+<div class="no"><h3>三不</h3><ul>
+<li>不卖账号 / 共享号</li>
+<li>不代做学生认证</li>
+<li>不收密码和验证码</li>
+</ul></div>
+<div class="yes"><h3>三只</h3><ul>
+<li>只链官方页面</li>
+<li>只讲资格与步骤</li>
+<li>只做教程和评测</li>
+</ul></div>
+</div>
+<p class="rule-foot">凡是让你把账号密码发过去“帮你开会员”的，都不在这里出现——那类做法见下方红旗清单。</p>
+</aside>
+</div></header>
+
+<div class="filterbar"><div class="wrap">
+<label class="search"><input id="q" type="search" placeholder="搜工具：Gemini / Kimi / 学生 / 免费…" aria-label="搜索优惠"></label>
+<div class="chips" role="group" aria-label="按类型筛选">
+<button class="chip" data-filter="all" aria-pressed="true">全部</button>
+<button class="chip" data-filter="student" aria-pressed="false">学生免费</button>
+<button class="chip" data-filter="free" aria-pressed="false">免费版</button>
+<button class="chip" data-filter="annual" aria-pressed="false">年付省钱</button>
+<button class="chip" data-filter="cn" aria-pressed="false">国内可用</button>
+<button class="chip" data-filter="office" aria-pressed="false">办公套装</button>
+</div>
+</div></div>
+
+<main class="wrap">
+
+<section id="offers">
+<div class="sec-head"><h2>官方优惠清单</h2><p>每条都标了资格、续费坑和官方入口。领之前先看黄色/红色提醒。</p></div>
+<div class="grid" id="grid">
+
+<article class="card" data-tags="student free" data-search="gemini google ai pro plus 学生 免费一年 sheerid">
+<div class="card-top"><div class="avatar" style="background:#1a73e8">G</div>
+<div><div class="name">Google AI 学生免费 1 年</div><div class="vendor">Google · Gemini / Google One</div></div></div>
+<div class="tags"><span class="tag hot">学生专享</span><span class="tag free">免费 12 个月</span></div>
+<div class="price-row"><span class="price">$0</span><span class="price-sub">/ 第一年 · 之后 AI Plus $4.99/月、AI Pro $19.99/月（美区价）</span></div>
+<p class="desc">符合条件的大学生可免费领一年 Google AI 方案（地区不同档位不同），含 Gemini 高级用量与云存储。学生套餐还可打包 YouTube Premium 折扣价。</p>
+<ul>
+<li>须为认可高校在读学生，经 SheerID 验证学籍，每年复验</li>
+<li>用个人 Google 账号领，学校发的账号不行</li>
+<li>领取窗口据公开报道至 2026-12-31，以官网为准</li>
+</ul>
+<div class="warn">⚠️ 地区受限：中国大陆不在开通范围，香港、澳门学生方案被明确排除。不要借他人学籍、不要买“代认证”——查到即封，且属冒用资格。</div>
+<div class="spacer"></div>
+<div class="card-foot"><span class="checked">官网核对 2026-12-20</span>
+<a class="btn small" href="https://one.google.com/intl/en_us/about/google-ai-plans/#compare-plans" target="_blank" rel="noopener">去官网看资格 ↗</a></div>
+</article>
+
+<article class="card" data-tags="student cn free" data-search="豆包 doubao 大学生 学生 会员 3个月 字节">
+<div class="card-top"><div class="avatar" style="background:#7c3aed">豆</div>
+<div><div class="name">豆包大学生 3 个月会员</div><div class="vendor">字节跳动 · 豆包电脑版</div></div></div>
+<div class="tags"><span class="tag hot">学生专享</span><span class="tag">国内可用</span></div>
+<div class="price-row"><span class="price">¥0</span><span class="price-sub">/ 认证后领 3 个月会员</span></div>
+<p class="desc">下载豆包电脑版、登录后完成学生认证即可领取。基础对话功能本身免费，会员主要加的是高阶任务与额度。</p>
+<ul>
+<li>路径：官网下载电脑版 → 左下角个人界面 → 活动入口认证</li>
+<li>具体活动规则以端内实际显示为准</li>
+</ul>
+<div class="warn">⚠️ 只在豆包官方端内认证。任何让你在第三方页面填学号、身份证、验证码的“代领”都是钓鱼或冒用。</div>
+<div class="spacer"></div>
+<div class="card-foot"><span class="checked">官网核对 2026-12-20</span>
+<a class="btn small" href="https://www.doubao.com/campaign/kaixue" target="_blank" rel="noopener">去官网活动页 ↗</a></div>
+</article>
+
+<article class="card" data-tags="free cn" data-search="deepseek 深度求索 免费 对话 推理">
+<div class="card-top"><div class="avatar" style="background:#0c6b3f">D</div>
+<div><div class="name">DeepSeek 网页 / App 对话</div><div class="vendor">深度求索 · DeepSeek</div></div></div>
+<div class="tags"><span class="tag free">免费使用</span><span class="tag">国内可用</span></div>
+<div class="price-row"><span class="price">¥0</span><span class="price-sub">/ 对话免费 · API 按量另计</span></div>
+<p class="desc">不花钱先把活干了的代表：深度思考、联网搜索、文件上传都在免费对话里。高峰期可能排队，这是免费的代价。</p>
+<ul>
+<li>算账、做计划、改代码：开“深度思考”</li>
+<li>问新闻、价格、新政策：开“联网搜索”</li>
+<li>开发者走 API 按 token 计费，与对话免费是两回事</li>
+</ul>
+<div class="spacer"></div>
+<div class="card-foot"><span class="checked">官网核对 2026-12-20</span>
+<a class="btn small" href="https://chat.deepseek.com/" target="_blank" rel="noopener">去官网对话 ↗</a></div>
+</article>
+
+<article class="card" data-tags="free annual cn" data-search="kimi 月之暗面 会员 go plus 年付 长文档">
+<div class="card-top"><div class="avatar" style="background:#111827">K</div>
+<div><div class="name">Kimi 会员年付价</div><div class="vendor">月之暗面 · Kimi</div></div></div>
+<div class="tags"><span class="tag free">有免费版</span><span class="tag">年付省钱</span><span class="tag">国内可用</span></div>
+<div class="price-row"><span class="price">¥39</span><span class="price-sub">/月起（Go 年付折合）· 月付 ¥49</span></div>
+<p class="desc">读长文档、做 PPT、深度研究的国产主力。Go 年付 ¥468/年，Plus 年付 ¥948/年（折合 ¥79/月，月付 ¥99）。</p>
+<ul>
+<li>Go：日常文档 / PPT / 深度研究，不含 Kimi Code</li>
+<li>Plus 起含 Kimi Code 与 Agent 集群</li>
+<li>会员功能共享月度额度池，不结转</li>
+</ul>
+<div class="warn">⚠️ 年付是一次性扣全年总额。先用免费版撞到额度墙，再决定升哪档，别反过来。</div>
+<div class="spacer"></div>
+<div class="card-foot"><span class="checked">官网核对 2026-12-20</span>
+<a class="btn small" href="https://www.kimi.com/help/membership/membership-pricing" target="_blank" rel="noopener">去官网看套餐 ↗</a></div>
+</article>
+
+<article class="card" data-tags="free" data-search="chatgpt openai plus go pro 免费">
+<div class="card-top"><div class="avatar" style="background:#10a37f">C</div>
+<div><div class="name">ChatGPT 免费 / Go / Plus</div><div class="vendor">OpenAI · ChatGPT</div></div></div>
+<div class="tags"><span class="tag free">免费版够日常</span></div>
+<div class="price-row"><span class="price">$0–20</span><span class="price-sub">/月 · Free $0 · Go $8 · Plus $20 · Pro $100 起</span></div>
+<p class="desc">免费版日常文字对话已不限次（防滥用规则内）。天天传文件、生图选 Go；要高级推理与 Codex 再上 Plus。</p>
+<ul>
+<li>Plus 只有月付，官方没有年付折扣</li>
+<li>凡是卖“Plus 年付打折 / 低价代充”的，卖的不是 OpenAI 的东西</li>
+</ul>
+<div class="warn">⚠️ 服务地区与付款方式以 OpenAI 官网为准。本站不提供代充、不代注册、不绕地区限制的教程。</div>
+<div class="spacer"></div>
+<div class="card-foot"><span class="checked">官网核对 2026-12-20</span>
+<a class="btn small" href="https://chatgpt.com/pricing/" target="_blank" rel="noopener">去官网看定价 ↗</a></div>
+</article>
+
+<article class="card" data-tags="free annual" data-search="claude anthropic pro 年付 写作 代码">
+<div class="card-top"><div class="avatar" style="background:#d97757">Cl</div>
+<div><div class="name">Claude Pro 年付省 $40</div><div class="vendor">Anthropic · Claude</div></div></div>
+<div class="tags"><span class="tag free">有免费版</span><span class="tag">年付省钱</span></div>
+<div class="price-row"><span class="price">$17</span><span class="price-sub">/月（年付 $200 一次付清）· 月付 $20</span></div>
+<p class="desc">长文写作、读文档、写代码的强项。确定要用满一年，年付比月付一年省 $40；不确定就先月付或免费版。</p>
+<ul>
+<li>Free $0：聊天、联网搜索、文件与 Artifacts，用量有限</li>
+<li>Pro 起含 Claude Code，与聊天共用额度</li>
+<li>价格不含税，各地区结算价以官网为准</li>
+</ul>
+<div class="spacer"></div>
+<div class="card-foot"><span class="checked">官网核对 2026-12-20</span>
+<a class="btn small" href="https://claude.com/pricing" target="_blank" rel="noopener">去官网看定价 ↗</a></div>
+</article>
+
+<article class="card" data-tags="office annual free" data-search="microsoft 365 copilot office word excel 首年优惠 试用">
+<div class="card-top"><div class="avatar" style="background:#2563eb">M</div>
+<div><div class="name">Microsoft 365 首年优惠 + 试用</div><div class="vendor">Microsoft · Copilot / Office</div></div></div>
+<div class="tags"><span class="tag hot">限时首年价</span><span class="tag">办公套装</span></div>
+<div class="price-row"><span class="price">$69.99</span><span class="price-sub">/ 首年（Personal，原价 $99.99/年）· 可先免费试 1 个月</span></div>
+<p class="desc">本来就要用 Word / Excel / PowerPoint 的人最划算：Office 桌面版 + 1TB OneDrive + 应用内 Copilot 打包。Premium 首年 $139.99（原价 $199.99）。</p>
+<ul>
+<li>免费版 Copilot 聊天可直接用，付费买的是“进到文件里”</li>
+<li>Family / Premium 的 AI 权益只归订阅者本人，不能共享</li>
+<li>首年优惠与 1 个月试用通常不能叠加</li>
+</ul>
+<div class="warn">⚠️ 优惠只在首个计费周期，之后按原价自动续费。试用开通当天就设好取消提醒。</div>
+<div class="spacer"></div>
+<div class="card-foot"><span class="checked">官网核对 2026-12-20</span>
+<a class="btn small" href="https://www.microsoft.com/en-us/microsoft-365/buy/compare-all-microsoft-365-products?tab=1" target="_blank" rel="noopener">去官网比套餐 ↗</a></div>
+</article>
+
+</div>
+<div class="empty" id="empty">没找到匹配的优惠。换个关键词，或点“全部”看看。</div>
+</section>
+
+<section aria-label="年付省钱计算器">
+<div class="calc">
+<h2>年付到底省多少？算给你看</h2>
+<p class="sub">只算官方公开价。逻辑很简单：用不满一年，月付/免费更省；确定用满，年付才成立。ChatGPT Plus 官方无年付，不在此列。</p>
+<div class="calc-grid">
+<div>
+<label for="plan">选套餐</label>
+<select id="plan">
+<option value="claude">Claude Pro — 月付 $20 / 年付 $200</option>
+<option value="kimi-go">Kimi Go — 月付 ¥49 / 年付 ¥468</option>
+<option value="kimi-plus">Kimi Plus — 月付 ¥99 / 年付 ¥948</option>
+<option value="m365">Microsoft 365 Personal — 月付 $9.99 / 年付 $99.99</option>
+<option value="m365-premium">Microsoft 365 Premium — 月付 $19.99 / 年付 $199.99</option>
+</select>
+<label style="margin-top:20px">打算用多久</label>
+<div class="months" id="months">
+<button type="button" data-m="3" aria-pressed="false">3 个月</button>
+<button type="button" data-m="6" aria-pressed="false">6 个月</button>
+<button type="button" data-m="12" aria-pressed="true">12 个月</button>
+<button type="button" data-m="24" aria-pressed="false">24 个月</button>
+</div>
+<p class="calc-note">年付按“每满 12 个月续一次年付”计算；不足一年也按整年付费，这正是年付的坑所在。</p>
+</div>
+<div class="calc-out" aria-live="polite">
+<div class="row"><span>一直月付</span><span class="v" id="outMonthly">—</span></div>
+<div class="row"><span>改成年付</span><span class="v" id="outAnnual">—</span></div>
+<div class="row save"><span id="saveLabel">年付省</span><span class="v" id="outSave">—</span></div>
+<p class="calc-note" id="calcAdvice"></p>
+</div>
+</div>
+</div>
+</section>
+
+<section id="tutorial">
+<div class="sec-head"><h2>合规领取教程</h2><p>三步走完，资格是自己的，账号是自己的。</p></div>
+<div class="cols3">
+<div class="step"><span class="num">STEP 1</span><h3>先对资格，别先付款</h3>
+<ul><li>学生优惠：确认学校在支持地区、自己是在读状态</li>
+<li>用个人账号领，学校账号通常被排除</li>
+<li>免费版先用一周，撞到额度墙再升级</li></ul></div>
+<div class="step"><span class="num">STEP 2</span><h3>只在官网完成认证</h3>
+<ul><li>从本站链接直达官方页，核对域名再登录</li>
+<li>学籍验证走官方指定的第三方（如 SheerID）</li>
+<li>任何人向你要密码/验证码，立即停止</li></ul></div>
+<div class="step"><span class="num">STEP 3</span><h3>领完立刻管续费</h3>
+<ul><li>免费期/首年优惠结束会自动按原价扣费</li>
+<li>开通当天设日历提醒，提前 3 天决定去留</li>
+<li>在官方订阅页关自动续费，不影响已领权益期</li></ul></div>
+</div>
+</section>
+
+<section id="verdict">
+<div class="sec-head"><h2>那种站，合规吗？</h2><p>直接回答，不绕弯。</p></div>
+<div class="verdict">
+<h3>卖“学生认证 / 低价代充 / 共享账号”的，不合规。</h3>
+<p>本质是<b>资格套利</b>：用别人的学生身份、别人的付款渠道、或多人共用一个账号，把官方只给特定人群的价格转卖出去。页面上写再多免责声明，也改变不了三件事——<b>冒用资格、违反各平台服务条款、收集用户账号密码</b>。轻则账号被封、优惠被收回，重则涉及欺诈与个人信息风险。</p>
+<p>合规版靠什么赚钱？靠<b>自己的东西</b>：优惠信息整理与核价（本站在做的）、原创教程与评测内容、官方联盟/广告（须显著标注）、自有咨询或培训服务。卖信息差和服务，不卖别人的资格。</p>
+<p style="font-size:13px">注：以上为一般信息，不构成法律意见。正式对外运营、收款前，应核对主体资质、网站备案、广告标识与个人信息保护要求。</p>
+</div>
+<div class="flags" style="margin-top:16px">
+<div class="flag bad"><h3>看到这些，绕开走</h3><ul>
+<li>“15 元帮你过学生认证”——冒用学籍</li>
+<li>“把账号密码发我，帮你充 Plus”——交出账号控制权</li>
+<li>“共享号 / 车队上车”——违反条款，随时被踢被封</li>
+<li>“官方没有的年付折扣”——官方没卖的东西不存在</li>
+<li>只收个人转账、无主体信息、催你马上付</li>
+</ul></div>
+<div class="flag good"><h3>合规站长这样</h3><ul>
+<li>每条优惠链回官方页面，价格标核对日期</li>
+<li>资格条件写在前面，不符合就劝退</li>
+<li>不碰账号密码，认证只在官网完成</li>
+<li>广告/联盟链接显著标注，不冒充官方</li>
+<li>卖的是教程、评测、咨询等自有服务</li>
+</ul></div>
+</div>
+</section>
+
+<section id="data">
+<div class="sec-head"><h2>只有域名，够吗？</h2><p>够起步。下面是把本站做成长期生意还缺的数据支持。</p></div>
+<div class="data-grid">
+<div class="step">
+<ul class="checklist">
+<li><span class="box done">✓</span><div><b>域名 my.wola.cc</b><small>已有。导航 + 教程现在就能上线，不需要任何账号数据。</small></div></li>
+<li><span class="box">2</span><div><b>官方优惠清单的更新节奏</b><small>谁来核价、多久核一次。优惠会过期，过期不下架最伤信任。建议每周核一轮，页面已预留“核对日期”。</small></div></li>
+<li><span class="box">3</span><div><b>你的教程 / 内容素材</b><small>想主推哪几个工具、你的实测截图与使用场景。原创内容是合规站的流量来源。</small></div></li>
+<li><span class="box">4</span><div><b>联系方式与私域入口</b><small>公众号名称/二维码、社群入口。没有它，访客看完就走，留不下人。</small></div></li>
+<li><span class="box">5</span><div><b>官方联盟 / 广告渠道</b><small>如各平台官方推广计划的链接。必须显著标注“广告/联盟”，不能冒充官网。</small></div></li>
+<li><span class="box">6</span><div><b>收款前的主体与备案信息</b><small>真要卖自有教程/咨询时才需要：经营主体、网站备案、退款规则。现在不收款，就先不用。</small></div></li>
+</ul>
+</div>
+<div class="copy-box">
+<h3>把清单发给自己</h3>
+<p>复制这份数据支持清单，逐项补齐。补一项，本站就多一项能力：有内容能引流，有私域能留人，有主体才能合规收款。</p>
+<button class="btn" id="copyBtn" type="button">复制数据支持清单</button>
+<div class="copy-status" id="copyStatus" aria-live="polite"></div>
+</div>
+</div>
+</section>
+
+<section id="faq">
+<div class="sec-head"><h2>常见问题</h2></div>
+<details><summary>我不是学生，还有什么可薅的？</summary>
+<div class="a">先用免费版：ChatGPT Free、Claude Free、DeepSeek 对话、豆包基础功能，日常需求大半能覆盖。确定长期用某个工具，再看<b>年付价</b>（Claude Pro 年付省 $40、Kimi Go 年付折合 ¥39/月）和<b>首年优惠</b>（Microsoft 365 Personal 首年 $69.99）。</div></details>
+<details><summary>学生优惠能让别人帮我认证吗？</summary>
+<div class="a">不能。学生优惠绑定<b>本人学籍 + 本人账号</b>，每年还要复验。借学籍、买代认证属于冒用资格，平台查到会收回优惠并可能封号；把证件、学号交给陌生人还有个人信息泄露风险。</div></details>
+<details><summary>免费领完会被自动扣钱吗？</summary>
+<div class="a">多数会。学生免费年、首年优惠、免费试用在到期后通常<b>按原价自动续费</b>，开通时绑定的付款方式就是扣款来源。开通当天设提醒，在官方订阅页提前关自动续费，已领的权益期不受影响。</div></details>
+<details><summary>本站卖会员吗？能帮我代充吗？</summary>
+<div class="a">不卖、不代充、不收账号密码。本站只做<b>官方优惠导航和教程</b>，所有开通都在各工具官网由你本人完成。将来若推出自有教程/咨询服务，会明示主体、价格与退款规则。</div></details>
+<details><summary>价格为什么和我看到的不一样？</summary>
+<div class="a">AI 订阅价按地区、税费、汇率浮动，优惠也有时限。本站价格核对于 <b>2026-12-20</b>，付款前请以官网结算页当日显示为准；发现过期优惠，欢迎按页面联系方式反馈（补齐后更新）。</div></details>
+</section>
+
+</main>
+
+<footer><div class="wrap">
+<div><b>my.wola.cc · AI 优惠导航</b> — 非官方站点，与 Google、OpenAI、Anthropic、Microsoft、字节跳动、月之暗面、深度求索无隶属关系；各商标归其权利人所有。</div>
+<div>本站不销售账号、不代办认证、不收集密码与验证码。所有优惠资格、价格与期限以各官网当日页面为准（本页核对：2026-12-20）。</div>
+</div></footer>
+
+<script>
+(function(){
+var cards=[].slice.call(document.querySelectorAll('#grid>article'));
+document.getElementById('offerCount').textContent=cards.length;
+var q=document.getElementById('q'), empty=document.getElementById('empty'), filter='all';
+function apply(){
+var kw=q.value.trim().toLowerCase(), shown=0;
+cards.forEach(function(c){
+var okF = filter==='all' || (c.dataset.tags||'').split(' ').indexOf(filter)>-1;
+var okQ =!kw || (c.dataset.search+' '+c.textContent).toLowerCase().indexOf(kw)>-1;
+var show = okF && okQ;
+c.hidden=!show; if(show) shown++;
+});
+empty.classList.toggle('show', shown===0);
+}
+q.addEventListener('input',apply);
+document.querySelectorAll('.chip').forEach(function(ch){
+ch.addEventListener('click',function(){
+document.querySelectorAll('.chip').forEach(function(x){x.setAttribute('aria-pressed','false')});
+ch.setAttribute('aria-pressed','true'); filter=ch.dataset.filter; apply();
+});
+});
+
+var PLANS={
+'claude':{cur:'$',monthly:20,annual:200,name:'Claude Pro'},
+'kimi-go':{cur:'¥',monthly:49,annual:468,name:'Kimi Go'},
+'kimi-plus':{cur:'¥',monthly:99,annual:948,name:'Kimi Plus'},
+'m365':{cur:'$',monthly:9.99,annual:99.99,name:'Microsoft 365 Personal'},
+'m365-premium':{cur:'$',monthly:19.99,annual:199.99,name:'Microsoft 365 Premium'}
+};
+var months=12, sel=document.getElementById('plan');
+function fmt(cur,n){return cur+(Math.round(n*100)/100).toLocaleString('en-US',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2})}
+function calc(){
+var p=PLANS[sel.value];
+var mTotal=p.monthly*months;
+var aTotal=p.annual*Math.ceil(months/12);
+var diff=mTotal-aTotal;
+document.getElementById('outMonthly').textContent=fmt(p.cur,mTotal);
+document.getElementById('outAnnual').textContent=fmt(p.cur,aTotal);
+document.getElementById('saveLabel').textContent=diff>=0?'年付省':'年付反而多花';
+document.getElementById('outSave').textContent=fmt(p.cur,Math.abs(diff));
+document.getElementById('calcAdvice').textContent =
+diff>0? p.name+' 用满 '+months+' 个月，年付划算——前提是你真的会用满。'
+: diff===0? '两种付法一样，选月付更灵活。'
+: '只用 '+months+' 个月就别年付：月付（或先免费版）更省，年付的折扣要靠用满一年才成立。';
+}
+sel.addEventListener('change',calc);
+document.querySelectorAll('#months button').forEach(function(b){
+b.addEventListener('click',function(){
+document.querySelectorAll('#months button').forEach(function(x){x.setAttribute('aria-pressed','false')});
+b.setAttribute('aria-pressed','true'); months=parseInt(b.dataset.m,10); calc();
+});
+});
+calc();
+
+var LIST=[
+'',
+'✓ 已有：域名 my.wola.cc（导航+教程可直接上线）',
+'□ 官方优惠清单更新节奏：谁核价 / 多久核一次（建议每周）',
+'□ 教程与内容素材：主推工具、实测截图、使用场景',
+'□ 联系方式与私域入口：公众号名称/二维码、社群入口',
+'□ 官方联盟/广告渠道链接（须显著标注广告）',
+'□ 收款前准备：经营主体、网站备案、退款规则（卖自有服务时才需要）',
+'红线：不卖账号、不代认证、不收密码验证码。'
+].join('\n');
+var btn=document.getElementById('copyBtn'), st=document.getElementById('copyStatus');
+btn.addEventListener('click',function(){
+function done(){st.textContent='✓ 已复制，去粘贴保存吧。'}
+function fail(){st.textContent='复制失败，请长按页面文字手动复制清单。'}
+if(navigator.clipboard&&navigator.clipboard.writeText){
+navigator.clipboard.writeText(LIST).then(done,fail);
+}else{
+var ta=document.createElement('textarea');ta.value=LIST;document.body.appendChild(ta);
+ta.select();try{document.execCommand('copy');done()}catch(e){fail()}
+document.body.removeChild(ta);
+}
+});
+})();
+</script>
+</body>
+</html>
